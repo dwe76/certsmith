@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4" style="max-width: 800px;">
+  <h1>Dokumentation</h1>
+  <p class="text-muted">
+    Wählen Sie eines der verfügbaren Dokumente aus.
+  </p>
+
+  {% if docs %}
+    <ul class="list-group">
+      {% for doc in docs %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <strong>{{ doc.title }}</strong><br>
+            <small class="text-muted">ID: {{ doc.id }} – Datei: {{ doc.filename }}</small>
+          </div>
+          <a href="{{ url_for('docs.docs_view', doc_id=doc.id) }}" class="btn btn-sm btn-primary">
+            Anzeigen
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="alert alert-warning mt-3">
+      Es sind derzeit keine Dokumentationen konfiguriert.
+    </div>
+  {% endif %}
+</div>
+
+{% endblock %}
+

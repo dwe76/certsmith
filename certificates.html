@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+  .wrap-cell {
+    max-width: 180px;
+    word-break: break-all;
+    white-space: normal;
+    font-family: monospace;
+    font-size: 0.75rem;
+  }
+</style>
+
+<h2>Zertifikate</h2>
+
+<div class="row mb-3">
+  <div class="col-md-3">
+    <label for="filter-status" class="form-label">Status-Filter</label>
+    <select id="filter-status" class="form-select form-select-sm">
+      <option value="">Alle</option>
+      <option value="active">active</option>
+      <option value="pending">pending</option>
+      <option value="revoked">revoked</option>
+      <option value="deleted">deleted</option>
+    </select>
+  </div>
+
+  <div class="col-md-3">
+    <label for="filter-source" class="form-label">Quelle</label>
+    <select id="filter-source" class="form-select form-select-sm">
+      <option value="">Alle</option>
+      <option value="Local">Local</option>
+      <option value="CSR">CSR</option>
+    </select>
+  </div>
+</div>
+
+<table id="certificates-table" class="table table-striped table-sm">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>CN</th>
+      <th>Typ</th>
+      <th>Quelle</th>
+      <th>Status</th>
+      <th>Autor</th>
+      <th>Kommentar</th>
+      <th>Serial</th>
+      <th>SAN</th>
+      <th>Fingerprint (SHA-256)</th>
+      <th>Issuer-Profil</th>
+      <th>Gültig von/bis</th>
+      <th>Aktionen</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for c in certificates %}
+    <tr>
+      <td>{{ c.id }}</td>
+      <td>
+        <a href="{{ url_for('certificate_detail', cert_id=c.id) }}">
+          {{ c.common_name }}
+        </a>
+      </td>
+      <td>{{ c.device_type }}</td>
+      <td>
+        {% if c.source == 'csr' %}
+          <span class="badge bg-info text-dark">CSR</span>
+        {% else %}
+          <span class="badge bg-secondary">Local</span>
+        {% endif %}
+      </td>
+      <td>
+        {% if c.status == 'active' %}
+          <span class="badge bg-success">active</span>
+        {% elif c.status == 'pending' %}
+          <span class="badge bg-warning text-dark">pending</span>
+        {% elif c.status == 'revoked' %}
+          <span class="badge bg-danger">revoked</span>
+        {% elif c.status == 'deleted' %}
+          <span class="badge bg-secondary">deleted</span>
+        {% else %}
+          <span class="badge bg-light text-dark">{{ c.status }}</span>
+        {% endif %}
+      </td>
+      <td>{{ c.author }}</td>
+      <td>{{ c.comment }}</td>
+      <td class="wrap-cell">{{ c.serial_number }}</td>
+      <td style="font-size:0.8rem;">{{ c.san }}</td>
+      <td class="wrap-cell" style="font-size:0.8rem;">{{ c.fingerprint_sha256 }}</td>
+      <td>{% if c.issuer_profile %}{{ c.issuer_profile.name }}{% endif %}</td>
+      <td>
+        {% if c.not_before %}{{ c.not_before }}{% endif %} –
+        {% if c.not_after %}{{ c.not_after }}{% endif %}
+      </td>
+      <td>
+        <div class="btn-group btn-group-sm" role="group">
+          {# NEU: read-only Detailansicht #}
+          <a href="{{ url_for('certificate_detail', cert_id=c.id) }}"
+             class="btn btn-outline-secondary">
+            Details
+          </a>
+
+          <form method="post"
+                action="{{ url_for('revoke_certificate', cert_id=c.id) }}"
+                class="d-inline">
+            <input type="hidden" name="reason" value="manual revoke">
+            <button class="btn btn-warning"
+                    {% if c.status != 'active' %}disabled{% endif %}>
+              Revoke
+            </button>
+          </form>
+
+          <form method="post"
+                action="{{ url_for('delete_certificate', cert_id=c.id) }}"
+                class="d-inline">
+            <button class="btn btn-danger">Delete</button>
+          </form>
+
+          <a href="{{ url_for('export_cert_pem', cert_id=c.id) }}"
+             class="btn btn-secondary {% if not c.cert_path %}disabled{% endif %}">
+            PEM
+          </a>
+
+          <a href="{{ url_for('export_p12', cert_id=c.id) }}"
+             class="btn btn-secondary {% if c.status != 'active' or not c.key_path %}disabled{% endif %}">
+            PKCS#12
+          </a>
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
+

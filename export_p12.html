@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>PKCS#12-Export für Zertifikat #{{ cert.id }} ({{ cert.common_name }})</h2>
+<p>Hier kannst du eine passwortgeschützte PKCS#12/PFX-Datei erzeugen. Hinweis: Für CSR-basierte Zertifikate ist kein privater Schlüssel im System vorhanden.</p>
+<form method="post">
+  <div class="mb-3">
+    <label class="form-label">Passwort</label>
+    <input type="password" name="password" class="form-control" required>
+  </div>
+  <button type="submit" class="btn btn-primary">Erzeugen &amp; Download</button>
+  <a href="{{ url_for('certificates') }}" class="btn btn-secondary">Abbrechen</a>
+</form>
+{% endblock %}

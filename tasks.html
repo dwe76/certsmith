@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Task-Queue</h2>
+<table class="table table-striped table-sm">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Typ</th>
+      <th>Status</th>
+      <th>Certificate ID</th>
+      <th>Ticket ID</th>
+      <th>CSR ID</th>
+      <th>Erstellt</th>
+      <th>Gestartet</th>
+      <th>Fertig</th>
+      <th>Fehler</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for t in tasks %}
+    <tr>
+      <td>{{ t.id }}</td>
+      <td>{{ t.type }}</td>
+      <td>{{ t.status }}</td>
+      <td>{{ t.certificate_id }}</td>
+      <td>{{ t.ticket_id }}</td>
+      <td>{{ t.csr_request_id }}</td>
+      <td>{{ t.created_at }}</td>
+      <td>{{ t.started_at }}</td>
+      <td>{{ t.finished_at }}</td>
+      <td>{{ t.error_message }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

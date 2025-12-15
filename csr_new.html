@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>CSR einreichen</h2>
+<form method="post">
+  <div class="mb-3">
+    <label class="form-label">CSR (PEM)</label>
+    <textarea name="csr_pem" class="form-control" rows="10" required></textarea>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Gerätetyp</label>
+    <select name="device_type" class="form-select">
+      {% for dt in device_types %}
+      <option value="{{ dt }}">{{ dt }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Anforderer</label>
+    <input type="text" name="requested_by" class="form-control">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Kommentar</label>
+    <textarea name="comment" class="form-control" rows="2"></textarea>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Gültigkeit (Tage)</label>
+    <input type="number" name="validity_days" class="form-control" value="365">
+  </div>
+  <button type="submit" class="btn btn-primary">CSR einreichen</button>
+</form>
+{% endblock %}

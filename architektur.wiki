@@ -1,0 +1,235 @@
+
+= Architektur-Beschreibung – CertManager =
+'''Stand:''' Platzhalter  
+'''Version:''' Platzhalter
+
+== 1. Ziel der Architektur ==
+Die Architektur des CertManager verfolgt folgende Ziele:
+* Sichere Verwaltung einer internen PKI
+* Strikte Zugriffskontrolle nach Rollen
+* Nachvollziehbarkeit sicherheitsrelevanter Aktionen
+* Trennung von Anwendung, Datenhaltung und kryptographischem Material
+* Geringe externe Abhängigkeiten
+* Revisions- und Auditfähigkeit
+
+Der CertManager ist ausschließlich als interne Zertifizierungsstellenplattform konzipiert.
+
+== 2. Systemübersicht ==
+Der CertManager besteht aus folgenden Hauptkomponenten:
+# Webanwendung (Flask / Python)
+# Datenbank (SQLite)
+# Dateisystembasierte PKI-Struktur
+# Task-Runner
+# Authentifizierungs- und Autorisierungsschicht
+# Öffentlicher Informationsbereich
+
+== 3. Physische Architektur ==
+=== 3.1 Servermodell ===
+* Dedizierter Server oder virtuelle Maschine
+* Internes Netzsegment
+* Kein direkter Internetzugang (empfohlen)
+* Linux-Betriebssystem
+* Python Runtime (virtuelle Umgebung)
+
+=== 3.2 Netzwerkzonen ===
+{| class="wikitable"
+! Zone !! Beschreibung !! Zugriff
+|-
+| Benutzerzone || Browserzugriffe || HTTPS
+|-
+| Serverzone || CertManager-Server || Intern
+|-
+| PKI-Speicherzone || CA-Keys, Zertifikate || Nur lokal
+|-
+| Backup-Zone || Datensicherung || Backup-Dienst
+|}
+
+== 4. Softwarearchitektur ==
+=== 4.1 Darstellungsschicht ===
+* HTML-Templates
+* Bootstrap
+* DataTables
+* Formulare
+
+=== 4.2 Anwendungsschicht ===
+* Flask-Routen
+* Rollenprüfung
+* Workflow-Steuerung
+* Ticket- und Task-Handling
+* CSR-Verarbeitung
+
+=== 4.3 Persistenzschicht ===
+* SQLAlchemy ORM
+* SQLite-Datenbank
+* Revisionsfähige Speicherung:
+** Zertifikate
+** Tasks
+** Tickets
+** Benutzer
+** CA-Profile
+** CSR-Requests
+
+=== 4.4 Kryptographische Schicht ===
+* Python Cryptography Library
+* Erstellung von:
+** Private Keys
+** Zertifikaten
+** CSR-Signaturen
+** PKCS#12-Dateien
+* CRL-Erstellung
+
+== 5. PKI-Architektur ==
+=== 5.1 Root-CA ===
+Vertrauensanker der internen PKI. Wird ausschließlich zur Signierung der Issuing-CA genutzt.
+
+=== 5.2 Issuing-CA ===
+Stellt End-Entity-Zertifikate für Systeme aus.
+
+=== 5.3 Vertrauenskette ===
+<pre>
+Root-CA
+   ↓
+Issuing-CA
+   ↓
+End-Entity-Zertifikat
+</pre>
+
+=== 5.4 CRL ===
+Zentrale Sperrliste für widerrufene Zertifikate.
+
+== 6. Identity & Access Management ==
+=== 6.1 Authentifizierung ===
+* Benutzername und Passwort
+* Session-basiert
+* Deaktivierbar über Konfiguration
+
+=== 6.2 Autorisierung ===
+{| class="wikitable"
+! Rolle !! Zugriff !! Kritikalität
+|-
+| viewer || Lesen || Niedrig
+|-
+| operator || Anlegen || Mittel
+|-
+| auditor || Widerruf || Hoch
+|-
+| manager || CA & Benutzerverwaltung || Sehr hoch
+|}
+
+== 7. Prozessarchitektur ==
+=== 7.1 Zertifikatsausstellung (lokal) ===
+# Antrag durch operator
+# Ticket-Erstellung
+# Task-Erstellung
+# Signierung
+# Aktivierung
+
+=== 7.2 Zertifikat aus CSR ===
+# CSR-Upload
+# Validierung
+# Ticket
+# Signier-Task
+# Aktivierung
+
+=== 7.3 Widerruf ===
+# Widerrufsantrag
+# Ticket
+# Revocation-Task
+# CRL-Update
+
+=== 7.4 CA-Reset ===
+# Manager löst Reset aus
+# Alte CA-Schlüssel werden gelöscht
+# Neue CA wird erzeugt
+# Neue Vertrauenskette wird verteilt
+
+== 8. Datenhaltung ==
+=== 8.1 Datenbank ===
+* Benutzer
+* Rollen
+* Zertifikate
+* CSR-Requests
+* Tickets
+* Tasks
+* CA-Profile
+
+=== 8.2 Dateisystem ===
+* CA-Keys
+* CA-Zertifikate
+* End-Entity-Zertifikate
+* PKCS#12-Dateien
+* CRL
+
+== 9. Sicherheitsarchitektur ==
+=== 9.1 Technische Maßnahmen ===
+* Rollenbasierter Zugriff
+* Kein Klartextzugriff auf CA-Keys
+* PKCS#12 passwortgeschützt
+* Trennung öffentlicher/internen Bereiche
+
+=== 9.2 Organisatorische Maßnahmen ===
+* Vier-Augen-Prinzip für CA-Reset (empfohlen)
+* Regelmäßige Rechteprüfung
+* Backup- und Recovery-Konzept
+
+== 10. Logging & Revision ==
+Protokolliert werden:
+* Zertifikatserstellung
+* CSR-Signierung
+* Widerrufe
+* CA-Resets
+* Benutzeraktionen
+
+== 11. Datenschutz ==
+Gespeichert werden ausschließlich:
+* Benutzername
+* Rolle
+* Zeitstempel
+
+== 12. Backup & Recovery ==
+Empfohlen:
+* Tägliche Sicherung der Datenbank
+* Sicherung der CA- und Zertifikatsverzeichnisse
+* Regelmäßige Wiederherstellungstests
+
+== 13. Integrationsschnittstellen ==
+Aktuell:
+* Keine externen Schnittstellen
+
+Optional erweiterbar:
+* LDAP / Entra ID
+* Monitoring
+* OCSP
+
+== 14. Verfügbarkeitskonzept ==
+* Single-Instance-Betrieb
+* Geringe Komplexität
+* Kurze Wiederanlaufzeit
+
+== 15. Bedrohungsmodell ==
+{| class="wikitable"
+! Bedrohung !! Risiko !! Maßnahme
+|-
+| Key-Diebstahl || Hoch || Dateisystemschutz
+|-
+| Fehlbedienung || Mittel || Rollenmodell
+|-
+| Manipulation || Hoch || Revision
+|-
+| Insider || Mittel || Trennung der Rollen
+|}
+
+== 16. Restrisiken ==
+* Kompromittierter Server
+* Menschliche Fehlbedienung
+* Verzögerte CRL-Verteilung
+* Unvollständige Backups
+
+== 17. Auditfähigkeit ==
+Prüfrelevant für:
+* ISO 27001
+* DSGVO
+* IDW PS 330
+
+== 18. Zusammenfassung ==
+Die Architektur des CertManager ist sicher, revisionsfähig und für den professionellen Betrieb einer internen PKI geeignet.

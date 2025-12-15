@@ -1,0 +1,9 @@
+{
+  "name": "Interne Organisations-CA TEST2",
+  "organization": "Beispiel Organisation gGmbH",
+  "scope": "Interne Server, Clients und Fachanwendungen",
+  "contact_email": "pki@example.org",
+  "contact_phone": "+49 30 12345678",
+  "contact_url": "https://www.example.org/pki",
+  "policy_note": "Diese Zertifizierungsstelle dient ausschließlich internen Zwecken. Eine externe Nutzung ist nicht zulässig."
+}

@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Neues Zertifikat anlegen</h2>
+
+<form method="post" action="{{ url_for('create_certificate') }}" id="cert-form">
+  <div class="mb-3">
+    <label class="form-label">Profil (optional)</label>
+    <select id="profile-select" class="form-select form-select-sm">
+      <option value="">– Kein Profil / alles manuell –</option>
+      {% for p in profiles %}
+        <option value="{{ p.id }}">{{ p.label }}</option>
+      {% endfor %}
+    </select>
+    <div class="form-text">
+      Ein Profil füllt Felder wie Gerätetyp, Gültigkeit und Ticket-Begründung vor.
+      Alle Werte können danach manuell angepasst werden.
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Common Name (CN)</label>
+    <input type="text" name="common_name" id="common_name" class="form-control" required>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Gerätetyp</label>
+    <select name="device_type" id="device_type" class="form-select">
+      {% for dt in device_types %}
+        <option value="{{ dt }}">{{ dt }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Subject Alternative Names (optional)</label>
+    <input type="text" name="san" id="san" class="form-control"
+           placeholder="z.B. server01.local, 10.0.0.5">
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Autor</label>
+    <input type="text" name="author" id="author" class="form-control">
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Kommentar</label>
+    <textarea name="comment" id="comment" class="form-control" rows="2"></textarea>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Ticket-Begründung</label>
+    <textarea name="ticket_reason" id="ticket_reason" class="form-control" rows="2"></textarea>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Gültigkeit (Tage)</label>
+    <input type="number" name="validity_days" id="validity_days"
+           class="form-control" value="365">
+  </div>
+
+  <button type="submit" class="btn btn-primary">
+    Zertifikat erstellen (Ticket + Task)
+  </button>
+</form>
+
+<script>
+  (function() {
+    // Profile aus Flask/Jinja in JS bringen
+    const profiles = {{ profiles | tojson | safe }};
+    const profileSelect = document.getElementById("profile-select");
+
+    const commonNameInput    = document.getElementById("common_name");
+    const deviceTypeSelect   = document.getElementById("device_type");
+    const sanInput           = document.getElementById("san");
+    const ticketReasonInput  = document.getElementById("ticket_reason");
+    const validityInput      = document.getElementById("validity_days");
+
+    function findProfileById(id) {
+      return profiles.find(p => p.id === id);
+    }
+
+    profileSelect.addEventListener("change", function() {
+      const selectedId = this.value;
+      if (!selectedId) {
+        // Nichts ausgewählt -> nichts ändern
+        return;
+      }
+
+      const p = findProfileById(selectedId);
+      if (!p) return;
+
+      // Gerätetyp
+      if (p.default_device_type) {
+        deviceTypeSelect.value = p.default_device_type;
+      }
+
+      // Gültigkeitstage
+      if (p.default_validity_days) {
+        validityInput.value = p.default_validity_days;
+      }
+
+      // Ticket-Begründung (mit Platzhalter {common_name})
+      if (p.default_ticket_reason) {
+        const cn = commonNameInput.value || "{common_name}";
+        ticketReasonInput.value = p.default_ticket_reason.replace("{common_name}", cn);
+      }
+
+      // SAN-Hinweis
+      if (p.default_san_hint) {
+        // Nur setzen, wenn Feld noch leer ist, damit Nutzer-Eingaben nicht überschrieben werden
+        if (!sanInput.value) {
+          const cn = commonNameInput.value || "{common_name}";
+          sanInput.value = p.default_san_hint.replace("{common_name}", cn);
+        }
+      }
+    });
+
+    // Optional: Wenn der Benutzer CN ändert, Ticket-Begründung dynamisch mitziehen,
+    // solange der Benutzer das Feld noch nicht manuell überschrieben hat.
+    commonNameInput.addEventListener("blur", function() {
+      const selectedId = profileSelect.value;
+      if (!selectedId) return;
+
+      const p = findProfileById(selectedId);
+      if (!p || !p.default_ticket_reason) return;
+
+      if (!ticketReasonInput.value || ticketReasonInput.value.includes("{common_name}")) {
+        const cn = commonNameInput.value || "{common_name}";
+        ticketReasonInput.value = p.default_ticket_reason.replace("{common_name}", cn);
+      }
+    });
+  })();
+</script>
+
+{% endblock %}
+

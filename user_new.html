@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4" style="max-width: 500px;">
+  <h2>Neuen Benutzer anlegen</h2>
+
+  <form method="post">
+    <div class="mb-3">
+      <label for="username" class="form-label">Benutzername</label>
+      <input type="text" class="form-control" id="username" name="username" required autofocus>
+    </div>
+
+    <div class="mb-3">
+      <label for="password" class="form-label">Passwort</label>
+      <input type="password" class="form-control" id="password" name="password" required>
+    </div>
+
+    <div class="mb-3">
+      <label for="role" class="form-label">Rolle / Gruppe</label>
+      <select class="form-select" id="role" name="role">
+        <option value="viewer">viewer (nur lesen)</option>
+        <option value="operator">operator (Zertifikate/CSRs anlegen, Key/P12)</option>
+        <option value="auditor">auditor (Revocation)</option>
+        <option value="manager">manager (voller Zugriff inkl. CA)</option>
+      </select>
+    </div>
+
+    <div class="form-check mb-3">
+      <input class="form-check-input" type="checkbox" value="1" id="is_active" name="is_active" checked>
+      <label class="form-check-label" for="is_active">
+        Benutzer ist aktiv
+      </label>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Speichern</button>
+    <a href="{{ url_for('auth.user_list') }}" class="btn btn-secondary">Abbrechen</a>
+  </form>
+</div>
+{% endblock %}
+

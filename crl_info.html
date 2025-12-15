@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4" style="max-width: 1000px;">
+
+  <h1>Gesperrte Zertifikate (CRL-Übersicht)</h1>
+
+  <p class="text-muted">
+    Diese Übersicht zeigt alle Zertifikate, die in der Sperrliste (CRL) geführt werden.
+    Maßgeblich für die technische Sperrprüfung ist die signierte CRL-Datei
+    (<a href="{{ url_for('download_crl') }}">Download</a>).
+  </p>
+
+  {% if revoked_certs %}
+    <table class="table table-sm table-striped">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Common Name (CN)</th>
+          <th>Seriennummer (Hex)</th>
+          <th>Gültig von</th>
+          <th>Gültig bis</th>
+          <th>Revoked am</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in revoked_certs %}
+          <tr>
+            <td>{{ c.id }}</td>
+            <td>{{ c.common_name }}</td>
+            <td><code style="word-wrap:break-word;">{{ c.serial_number }}</code></td>
+            <td>{% if c.not_before %}{{ c.not_before }}{% else %}&ndash;{% endif %}</td>
+            <td>{% if c.not_after %}{{ c.not_after }}{% else %}&ndash;{% endif %}</td>
+            <td>{% if c.revoked_at %}{{ c.revoked_at }}{% else %}&ndash;{% endif %}</td>
+            <td>{{ c.status }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="alert alert-success">
+      Aktuell sind keine Zertifikate mit Status <code>revoked</code> registriert.
+    </div>
+  {% endif %}
+
+  <p class="mt-3 text-muted">
+    Hinweis: Diese Liste wird aus den Datenbankinformationen erzeugt.
+    Abweichungen zur signierten CRL-Datei sind in der Praxis nicht zu erwarten,
+    maßgeblich bleibt jedoch stets die signierte CRL.
+  </p>
+
+</div>
+
+{% endblock %}
+

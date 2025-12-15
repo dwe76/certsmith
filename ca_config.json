@@ -1,0 +1,23 @@
+{
+  "database": {
+    "filename": "db/certmanager.db",
+    "sqlalchemy_echo": false
+  },
+  "taskrunner": {
+    "poll_interval": 5
+  },
+  "storage": {
+    "ca_dir": "data/ca",
+    "cert_dir": "data/certs",
+    "csr_dir": "data/csrs",
+    "profile_data_dir": "data/data"
+  },
+  "auth": {
+    "enabled_default": true,
+    "default_admin_user": "admin",
+    "default_admin_password": "change-me-admin-password"
+  },
+  "pki": {
+    "crl_url": "http://localhost:5000/ca/crl.pem"
+  }
+}

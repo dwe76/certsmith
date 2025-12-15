@@ -1,0 +1,315 @@
+= CertManager – Installation & Grundkonfiguration =
+
+'''Zielgruppe:''' Administrator:innen / IT-Betrieb  
+'''Zweck:''' Erstinstallation und Grundkonfiguration des CertManager aus einem ZIP-Archiv.
+
+----
+
+== 1. Voraussetzungen ==
+
+=== 1.1 Betriebssystem ===
+* Linux-Server (Ubuntu, Debian, RHEL, …)
+* Dedizierter Systembenutzer, z. B. ''certmgr''
+
+=== 1.2 Software ===
+* Python '''3.10+''' (getestet mit 3.12)
+* python-venv / virtualenv
+* pip
+* OpenSSL
+* Optional: Nginx oder Apache als Reverse Proxy
+
+----
+
+== 2. Entpacken & Verzeichnisstruktur ==
+
+ZIP-Datei nach ''/opt'' kopieren:
+
+<pre>
+mkdir -p /opt/certmanager
+cd /opt/certmanager
+unzip certmanager.zip
+</pre>
+
+Beispielstruktur:
+
+<pre>
+/opt/certmanager/
+├── app.py
+├── auth.py
+├── ca_utils.py
+├── database.py
+├── models.py
+├── task_runner.py
+├── config/
+│   ├── ca_config.json
+│   └── ca_info.json
+├── templates/
+├── static/
+├── requirements.txt
+└── run_server.sh
+</pre>
+
+Daten werden außerhalb des Code-Bereichs gehalten:
+* ''db/'' – SQLite-Datenbank
+* ''data/ca'' – CA-Material
+* ''data/certs'' – Zertifikate
+* ''data/csrs'' – CSRs
+* ''data/profiles'' – Zertifikatsprofile
+
+----
+
+== 3. Python Virtualenv & Abhängigkeiten ==
+
+<pre>
+cd /opt/certmanager
+python3 -m venv venv
+source venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt
+</pre>
+
+----
+
+== 4. Zentrale Konfiguration – ca_config.json ==
+
+Pfad:
+<pre>
+config/ca_config.json
+</pre>
+
+Beispiel:
+
+<pre>
+{
+  "database": {
+    "filename": "db/certmanager.db",
+    "sqlalchemy_echo": false
+  },
+  "taskrunner": {
+    "poll_interval": 5
+  },
+  "storage": {
+    "ca_dir": "data/ca",
+    "cert_dir": "data/certs",
+    "csr_dir": "data/csrs",
+    "profile_data_dir": "data/profiles"
+  },
+  "auth": {
+    "enabled_default": true,
+    "default_admin_user": "admin",
+    "default_admin_password": "CHANGE-ME"
+  },
+  "pki": {
+    "crl_url": "https://<HOSTNAME>/ca/crl.pem"
+  }
+}
+</pre>
+
+=== Wichtige Felder ===
+* ''database.filename'' – SQLite-Datei
+* ''storage.ca_dir'' – CA-Schlüssel & Zertifikate
+* ''storage.cert_dir'' – Endzertifikate
+* ''storage.csr_dir'' – CSR-Speicher
+* ''storage.profile_data_dir'' – Profil-JSONs
+* ''auth.enabled_default'' – Auth aktiv/inaktiv
+* ''pki.crl_url'' – Öffentliche CRL-URL
+
+'''Sicherheitshinweis:''' Admin-Passwörter sollten nicht dauerhaft im JSON stehen.
+
+----
+
+== 5. Öffentliche CA-Metadaten – ca_info.json ==
+
+Pfad:
+<pre>
+config/ca_info.json
+</pre>
+
+Beispiel:
+
+<pre>
+{
+  "name": "Interne Organisations-CA",
+  "organization": "Beispiel Organisation gGmbH",
+  "scope": "Interne Systeme",
+  "contact_email": "pki@example.org",
+  "contact_phone": "+49 30 12345678",
+  "contact_url": "https://www.example.org/pki",
+  "policy_note": "Nur interne Nutzung."
+}
+</pre>
+
+Diese Daten erscheinen auf der Seite ''/info''.
+
+----
+
+== 6. Empfohlene Environment-Variablen ==
+
+<pre>
+export FLASK_SECRET_KEY="sehr_langer_secret_key"
+export CERTMGR_AUTH_ENABLED="1"
+export CERTMGR_ADMIN_USER="admin"
+export CERTMGR_ADMIN_PASSWORD="SICHERES_PASSWORT"
+export CERTMGR_CRL_URL="https://<HOSTNAME>/ca/crl.pem"
+</pre>
+
+----
+
+== 7. Dateisystem-Rechte ==
+
+<pre>
+mkdir -p db data/ca data/certs data/csrs data/profiles
+chown -R certmgr:certmgr /opt/certmanager
+chmod -R 750 /opt/certmanager
+chmod 700 data/ca
+</pre>
+
+----
+
+== 8. Erststart der Anwendung ==
+
+<pre>
+source venv/bin/activate
+python app.py
+</pre>
+
+Standardadresse:
+<pre>
+http://<SERVER>:5000
+</pre>
+
+----
+
+== 9. Erster Login ==
+
+Login-Seite:
+<pre>
+http://<SERVER>:5000/login
+</pre>
+
+Anmelden mit den Default-Admin-Zugangsdaten aus:
+* Environment-Variablen oder
+* ''ca_config.json''
+
+'''Nach Erstlogin dringend:'''
+* Passwort ändern
+* Weitere Benutzer anlegen
+
+----
+
+== 10. CA-Basisbetrieb ==
+
+=== 10.1 CA-Übersicht ===
+URL:
+<pre>
+/ca
+</pre>
+
+Anzeige von:
+* Root-CA
+* Issuing-CA
+* Fingerprints
+* Download-Links
+
+=== 10.2 CA-Profile ===
+URL (nur berechtigte Rollen):
+<pre>
+/ca/setup
+</pre>
+
+Bearbeitbar:
+* Country
+* Organization
+* CN
+* Gültigkeit
+* Schlüssellänge
+
+Änderungen greifen erst nach CA-Reset.
+
+----
+
+== 11. CA-Info & CA-Konfiguration im Web ==
+
+=== 11.1 Öffentliche CA-Info ===
+URL:
+<pre>
+/info
+</pre>
+
+Anzeige:
+* CA-Name
+* Organisation
+* Scope
+* Kontakt
+* Root/Issuing-CA
+* CRL-Link
+
+=== 11.2 CA-Info bearbeiten (Manager/Admin) ===
+<pre>
+/admin/ca-info/
+</pre>
+
+=== 11.3 CA-Konfiguration bearbeiten (nur Manager) ===
+<pre>
+/admin/ca-config/
+</pre>
+
+Hinweis: Nach Änderungen ist ein Neustart erforderlich.
+
+----
+
+== 12. Task Runner ==
+
+Manueller Start:
+
+<pre>
+python task_runner.py
+</pre>
+
+Typischerweise als systemd-Service oder Dauerprozess.
+
+----
+
+== 13. Reverse Proxy (empfohlen) ==
+
+Empfohlen:
+* Nginx
+* Apache
+
+Vorteile:
+* TLS-Terminierung
+* Zugriffsbeschränkung
+* Logging & Monitoring
+
+----
+
+== 14. Sicherheitshinweise ==
+
+* CA-Schlüssel niemals öffentlich speichern
+* Backups der Verzeichnisse:
+  * ''db/''
+  * ''data/ca/''
+  * ''data/certs/''
+* Regelmäßige Passwortrotation
+* Zugriff auf ''/admin''-URLs strikt rollenbasiert
+
+----
+
+== 15. Typische Initial-Checkliste ==
+
+* [ ] ZIP entpackt
+* [ ] venv erstellt
+* [ ] requirements installiert
+* [ ] ca_config.json angepasst
+* [ ] ca_info.json gepflegt
+* [ ] Environment-Variablen gesetzt
+* [ ] Dateirechte korrekt
+* [ ] Login erfolgreich
+* [ ] Root- & Issuing-CA erzeugt
+* [ ] CRL erreichbar
+
+----
+
+'''Dokumentenstatus:''' Staging/Produktionsfähigkeit  
+'''Letzte Änderung:''' <Datum eintragen>
+

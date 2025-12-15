@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4" style="max-width: 600px;">
+  <h2>Profil</h2>
+
+  <table class="table">
+    <tr>
+      <th>Benutzername</th>
+      <td>{{ user.username }}</td>
+    </tr>
+    <tr>
+      <th>Rolle / Gruppe</th>
+      <td>{{ user.role }}</td>
+    </tr>
+  </table>
+
+  <p class="text-muted">
+    Rollen:
+    <ul>
+      <li><strong>viewer</strong>: nur lesen</li>
+      <li><strong>operator</strong>: Zertifikate/CSRs anlegen, Key/P12 exportieren</li>
+      <li><strong>auditor</strong>: Zertifikate widerrufen</li>
+      <li><strong>manager</strong>: CA verwalten & Benutzerverwaltung</li>
+    </ul>
+  </p>
+</div>
+{% endblock %}
+

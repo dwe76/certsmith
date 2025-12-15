@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>CA-Profile konfigurieren</h2>
+
+<p>Hier definierst du Basisinformationen und kryptographische Parameter für Root- und Issuing-CA.
+Diese Einstellungen werden beim (Neu-)Erzeugen der CA-Schlüssel verwendet.</p>
+
+<form method="post">
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card mb-3">
+        <div class="card-header">Root-CA Profil</div>
+        <div class="card-body">
+          <div class="mb-2">
+            <label class="form-label">Name</label>
+            <input type="text" class="form-control" value="{{ root.name }}" disabled>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">C (Land)</label>
+            <input type="text" name="root_country" class="form-control" value="{{ root.country or '' }}">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">ST (Bundesland)</label>
+            <input type="text" name="root_state" class="form-control" value="{{ root.state or '' }}">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">L (Ort)</label>
+            <input type="text" name="root_locality" class="form-control" value="{{ root.locality or '' }}">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">O (Organisation)</label>
+            <input type="text" name="root_organization" class="form-control" value="{{ root.organization or '' }}">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">OU (Organisationseinheit)</label>
+            <input type="text" name="root_ou" class="form-control" value="{{ root.organizational_unit or '' }}">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">CN</label>
+            <input type="text" name="root_cn" class="form-control" value="{{ root.common_name }}">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Key Size</label>
+            <input type="number" name="root_key_size" class="form-control" value="{{ root.key_size }}">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Gültigkeit (Tage)</label>
+            <input type="number" name="root_validity_days" class="form-control" value="{{ root.validity_days }}">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Path Length (BasicConstraints)</label>
+            <input type="number" name="root_path_length" class="form-control" value="{{ root.path_length or 1 }}">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card mb-3">
+        <div class="card-header">Issuing-CA (Intermediate) Profil</div>
+        <div class="card-body">
+          <div class="mb-2">
+            <label class="form-label">Name</label>
+            <input type="text" class="form-control" value="{{ issuing.name }}" disabled>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">C (Land)</label>
+            <input type="text" name="iss_country" class="form-control" value="{{ issuing.country or '' }}">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">ST (Bundesland)</label>
+            <input type="text" name="iss_state" class="form-control" value="{{ issuing.state or '' }}">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">L (Ort)</label>
+            <input type="text" name="iss_locality" class="form-control" value="{{ issuing.locality or '' }}">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">O (Organisation)</label>
+            <input type="text" name="iss_organization" class="form-control" value="{{ issuing.organization or '' }}">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">OU (Organisationseinheit)</label>
+            <input type="text" name="iss_ou" class="form-control" value="{{ issuing.organizational_unit or '' }}">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">CN</label>
+            <input type="text" name="iss_cn" class="form-control" value="{{ issuing.common_name }}">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Key Size</label>
+            <input type="number" name="iss_key_size" class="form-control" value="{{ issuing.key_size }}">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Gültigkeit (Tage)</label>
+            <input type="number" name="iss_validity_days" class="form-control" value="{{ issuing.validity_days }}">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Path Length (BasicConstraints)</label>
+            <input type="number" name="iss_path_length" class="form-control" value="{{ issuing.path_length or 0 }}">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Profile speichern</button>
+  <a href="{{ url_for('ca_overview') }}" class="btn btn-secondary">Zurück zur CA-Übersicht</a>
+</form>
+
+<div class="alert alert-info mt-3">
+  <strong>Hinweis:</strong> Änderungen an Key Size, Gültigkeit oder Subject-Feldern werden
+  erst wirksam, wenn du die CA-Hierarchie über die CA-Seite neu erzeugst (Reset).
+</div>
+{% endblock %}

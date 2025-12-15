@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4" style="max-width: 800px;">
+
+  <h1>Informationen zur Zertifizierungsstelle</h1>
+
+  <p class="mt-3">
+    <strong>Name der CA:</strong>
+    {{ ca_info.name }}
+  </p>
+  <p>
+    <strong>Organisation:</strong>
+    {{ ca_info.organization }}
+  </p>
+  <p>
+    <strong>Einsatzbereich:</strong>
+    {{ ca_info.scope }}
+  </p>
+
+  <h3 class="mt-4">Kontakt</h3>
+  <p>
+    <strong>E-Mail:</strong>
+    <a href="mailto:{{ ca_info.contact_email }}">{{ ca_info.contact_email }}</a><br>
+    <strong>Telefon:</strong> {{ ca_info.contact_phone }}<br>
+    <strong>Weitere Informationen:</strong>
+    <a href="{{ ca_info.contact_url }}" target="_blank" rel="noopener">
+      {{ ca_info.contact_url }}
+    </a>
+  </p>
+
+  {% if ca_info.policy_note %}
+    <div class="alert alert-info">
+      {{ ca_info.policy_note }}
+    </div>
+  {% endif %}
+
+  <hr class="my-4">
+
+  <h3>CA-Zertifikate</h3>
+
+  <p>
+    Sie können die CA-Zertifikate hier herunterladen und in Ihren Clients/Browsern installieren.
+  </p>
+
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <div class="card">
+        <div class="card-header">
+          Root-CA
+        </div>
+        <div class="card-body">
+          {% if root_info %}
+            <p><strong>Subject:</strong><br>{{ root_info.subject }}</p>
+            <p><strong>Gültig von:</strong> {{ root_info.not_before }}<br>
+               <strong>Gültig bis:</strong> {{ root_info.not_after }}</p>
+            <p><strong>Fingerprint (SHA-256):</strong><br>
+              <code>{{ root_info.fingerprint }}</code>
+            </p>
+            <a class="btn btn-primary"
+               href="{{ url_for('download_root_cert') }}">
+              Root-CA-Zertifikat herunterladen
+            </a>
+          {% else %}
+            <div class="alert alert-warning">
+              Root-CA-Zertifikat ist derzeit nicht verfügbar.
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+      <div class="card">
+        <div class="card-header">
+          Issuing-CA
+        </div>
+        <div class="card-body">
+          {% if issuing_info %}
+            <p><strong>Subject:</strong><br>{{ issuing_info.subject }}</p>
+            <p><strong>Gültig von:</strong> {{ issuing_info.not_before }}<br>
+               <strong>Gültig bis:</strong> {{ issuing_info.not_after }}</p>
+            <p><strong>Fingerprint (SHA-256):</strong><br>
+              <code>{{ issuing_info.fingerprint }}</code>
+            </p>
+            <a class="btn btn-primary"
+               href="{{ url_for('download_issuing_cert') }}">
+              Issuing-CA-Zertifikat herunterladen
+            </a>
+          {% else %}
+            <div class="alert alert-warning">
+              Issuing-CA-Zertifikat ist derzeit nicht verfügbar.
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="mt-3 text-muted">
+    Hinweis: Fingerprints dienen dazu, die Echtheit des Zertifikats außerhalb dieses Systems
+    (z.&nbsp;B. telefonisch oder per separatem Kanal) zu verifizieren.
+  </p>
+
+<h3>CRL (Sperrliste)</h3>
+<p>
+  CRL-Download-URL (Distribution Point):<br>
+  <code>{{ crl_url }}</code>
+</p>
+<p>
+  Weitere Informationen zu gesperrten Zertifikaten finden Sie in der
+  <a href="{{ url_for('crl_info') }}">CRL-Übersicht</a>.
+</p>
+</div>
+{% endblock %}
+

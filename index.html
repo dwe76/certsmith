@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="row mb-4">
+  <div class="col-12">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h3 class="card-title">Willkommen im Zertifikats-Manager</h3>
+        <p class="card-text">
+          Dieses System verwaltet SSL/TLS-Zertifikate für Router, Server, Switche und andere Systeme.
+          Es unterstützt lokale Schlüsselerzeugung, CSR-Workflows, eine eigene zweistufige CA
+          (Root + Issuing), Tickets &amp; Task-Queue sowie Export-Funktionen.
+        </p>
+        <p class="card-text">
+          <strong>Version:</strong> {{ app_version }}<br>
+          <span class="text-muted" style="font-size: 0.9rem;">
+            Änderungen an Zertifikaten werden immer über Tickets und Tasks ausgeführt, um
+            Nachvollziehbarkeit und saubere Trennung zwischen Auftrag und Ausführung sicherzustellen.
+          </span>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h4 class="mb-3">Navigation</h4>
+<div class="row row-cols-1 row-cols-md-3 g-3">
+
+  <div class="col">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Dashboard</h5>
+        <p class="card-text">
+          Überblick über Anzahl Zertifikate, Revocations, Löschungen, Restlaufzeiten
+          sowie CA-Informationen und letzte Tasks.
+        </p>
+      </div>
+      <div class="card-footer bg-transparent border-0">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-sm btn-primary">Zum Dashboard</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Neues Zertifikat</h5>
+        <p class="card-text">
+          Neues Zertifikat mit lokal erzeugtem Schlüssel anlegen, inklusive SAN, Ticket
+          und Task in der Queue.
+        </p>
+      </div>
+      <div class="card-footer bg-transparent border-0">
+        <a href="{{ url_for('certificate_new') }}" class="btn btn-sm btn-success">Zertifikat anlegen</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Zertifikatsübersicht</h5>
+        <p class="card-text">
+          Alle vorhandenen Zertifikate, inkl. Quelle (lokal / CSR), SAN, Status,
+          Fingerprint und Exportfunktionen.
+        </p>
+      </div>
+      <div class="card-footer bg-transparent border-0">
+        <a href="{{ url_for('certificates') }}" class="btn btn-sm btn-outline-primary">Zertifikate anzeigen</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">CSR-Workflow</h5>
+        <p class="card-text">
+          CSRs einreichen, speichern und über die Issuing-CA signieren lassen.
+          Schlüssel bleiben auf den Zielsystemen.
+        </p>
+      </div>
+      <div class="card-footer bg-transparent border-0">
+        <a href="{{ url_for('csr_list') }}" class="btn btn-sm btn-outline-secondary">CSRs verwalten</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Tickets</h5>
+        <p class="card-text">
+          Übersicht über alle Tickets zu Zertifikats-Aktionen (Erstellung, Revocation,
+          Löschung, CSR-Signaturen) inkl. Status.
+        </p>
+      </div>
+      <div class="card-footer bg-transparent border-0">
+        <a href="{{ url_for('tickets_view') }}" class="btn btn-sm btn-outline-secondary">Tickets öffnen</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Tasks &amp; Queue</h5>
+        <p class="card-text">
+          Einsicht in die Task-Queue: anstehende, laufende und abgeschlossene Aufgaben
+          der Zertifikatsverarbeitung.
+        </p>
+      </div>
+      <div class="card-footer bg-transparent border-0">
+        <a href="{{ url_for('tasks_view') }}" class="btn btn-sm btn-outline-secondary">Tasks anzeigen</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">CA &amp; CRL</h5>
+        <p class="card-text">
+          Root- und Issuing-CA anzeigen, CA-Profile anpassen, CA-Material neu erzeugen
+          sowie aktuelle CRL herunterladen.
+        </p>
+      </div>
+      <div class="card-footer bg-transparent border-0">
+        <a href="{{ url_for('ca_overview') }}" class="btn btn-sm btn-outline-secondary">CA-Verwaltung</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}
+

@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4" style="max-width: 900px;">
+
+  <h1>CA-Betriebskonfiguration bearbeiten</h1>
+
+  <p class="text-muted">
+    Die hier gepflegten Werte werden in <code>config/ca_config.json</code> gespeichert.
+    Änderungen erfordern in der Regel einen Neustart des CertManager-Dienstes, damit sie
+    vollständig wirksam werden.
+  </p>
+
+  <form method="post" action="{{ url_for('ca_config_admin.edit_ca_config') }}">
+
+    <h3>1. Datenbank</h3>
+    <div class="mb-3">
+      <label for="database_filename" class="form-label">Datenbank-Dateiname (SQLite)</label>
+      <input type="text"
+             class="form-control"
+             id="database_filename"
+             name="database_filename"
+             value="{{ cfg.database.filename }}">
+      <div class="form-text">
+        Relativer Pfad unterhalb des Applikationsverzeichnisses, z.&nbsp;B. <code>certmanager.db</code>.
+      </div>
+    </div>
+
+    <div class="form-check mb-4">
+      <input class="form-check-input"
+             type="checkbox"
+             id="database_sqlalchemy_echo"
+             name="database_sqlalchemy_echo"
+             {% if cfg.database.sqlalchemy_echo %}checked{% endif %}>
+      <label class="form-check-label" for="database_sqlalchemy_echo">
+        SQLAlchemy Debug-Logging (ECHO) aktivieren
+      </label>
+      <div class="form-text">
+        Nur für Debug-/Entwicklungszwecke. In Produktion in der Regel deaktiviert lassen.
+      </div>
+    </div>
+
+    <h3>2. Taskrunner</h3>
+    <div class="mb-4">
+      <label for="taskrunner_poll_interval" class="form-label">Poll-Intervall (Sekunden)</label>
+      <input type="number"
+             class="form-control"
+             id="taskrunner_poll_interval"
+             name="taskrunner_poll_interval"
+             min="1"
+             value="{{ cfg.taskrunner.poll_interval }}">
+      <div class="form-text">
+        Interval, in dem der Taskrunner nach neuen Jobs sucht (Standard: 5&nbsp;Sekunden).
+      </div>
+    </div>
+
+    <h3>3. Storage-Verzeichnisse</h3>
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label for="storage_ca_dir" class="form-label">CA-Verzeichnis</label>
+        <input type="text"
+               class="form-control"
+               id="storage_ca_dir"
+               name="storage_ca_dir"
+               value="{{ cfg.storage.ca_dir }}">
+        <div class="form-text">
+          Relatives Verzeichnis für CA-Material, z.&nbsp;B. <code>ca</code>.
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label for="storage_cert_dir" class="form-label">Zertifikats-Verzeichnis</label>
+        <input type="text"
+               class="form-control"
+               id="storage_cert_dir"
+               name="storage_cert_dir"
+               value="{{ cfg.storage.cert_dir }}">
+        <div class="form-text">
+          Relatives Verzeichnis für ausgestellte Zertifikate, z.&nbsp;B. <code>certs</code>.
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label for="storage_csr_dir" class="form-label">CSR-Verzeichnis</label>
+        <input type="text"
+               class="form-control"
+               id="storage_csr_dir"
+               name="storage_csr_dir"
+               value="{{ cfg.storage.csr_dir }}">
+        <div class="form-text">
+          Relatives Verzeichnis für hochgeladene CSRs, z.&nbsp;B. <code>csrs</code>.
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label for="storage_profile_data_dir" class="form-label">Profil-Daten-Verzeichnis</label>
+        <input type="text"
+               class="form-control"
+               id="storage_profile_data_dir"
+               name="storage_profile_data_dir"
+               value="{{ cfg.storage.profile_data_dir }}">
+        <div class="form-text">
+          Relatives Verzeichnis für Profil-JSONs, z.&nbsp;B. <code>data</code>.
+        </div>
+      </div>
+    </div>
+
+    <h3>4. Authentifizierung</h3>
+
+    <div class="form-check mb-3">
+      <input class="form-check-input"
+             type="checkbox"
+             id="auth_enabled_default"
+             name="auth_enabled_default"
+             {% if cfg.auth.enabled_default %}checked{% endif %}>
+      <label class="form-check-label" for="auth_enabled_default">
+        Authentifizierung standardmäßig aktivieren
+      </label>
+      <div class="form-text">
+        Kann zur Laufzeit über die Umgebungsvariable <code>CERTMGR_AUTH_ENABLED</code> überschrieben werden.
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label for="auth_default_admin_user" class="form-label">Default-Admin-Benutzername</label>
+      <input type="text"
+             class="form-control"
+             id="auth_default_admin_user"
+             name="auth_default_admin_user"
+             value="{{ cfg.auth.default_admin_user }}">
+      <div class="form-text">
+        Wird nur verwendet, wenn noch kein Admin-Benutzer existiert und
+        keine Umgebungsvariable <code>CERTMGR_ADMIN_USER</code> gesetzt ist.
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <label for="auth_default_admin_password" class="form-label">Default-Admin-Passwort</label>
+      <input type="text"
+             class="form-control"
+             id="auth_default_admin_password"
+             name="auth_default_admin_password"
+             value="{{ cfg.auth.default_admin_password }}">
+      <div class="form-text">
+        Für Produktivsysteme sollte das Passwort über eine Umgebungsvariable
+        <code>CERTMGR_ADMIN_PASSWORD</code> gesetzt werden.
+      </div>
+    </div>
+
+    <h3>5. PKI-Einstellungen</h3>
+    <div class="mb-4">
+      <label for="pki_crl_url" class="form-label">CRL-URL (Distribution Point)</label>
+      <input type="text"
+             class="form-control"
+             id="pki_crl_url"
+             name="pki_crl_url"
+             value="{{ cfg.pki.crl_url }}">
+      <div class="form-text">
+        Diese URL wird als <code>CRLDistributionPoints</code>-Eintrag in Zertifikaten verwendet,
+        z.&nbsp;B. <code>https://pki.example.org/ca/crl.pem</code>.
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+      Konfiguration speichern
+    </button>
+    <span class="text-muted ms-3">
+      Hinweis: Dienst-Neustart empfohlen, damit alle Änderungen aktiv werden.
+    </span>
+
+  </form>
+
+</div>
+
+{% endblock %}
+

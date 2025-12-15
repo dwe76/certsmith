@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4" style="max-width: 500px;">
+  <h2>Benutzer bearbeiten</h2>
+
+  <form method="post">
+    <div class="mb-3">
+      <label class="form-label">Benutzername</label>
+      <input type="text" class="form-control" value="{{ edit_user.username }}" disabled>
+    </div>
+
+    <div class="mb-3">
+      <label for="role" class="form-label">Rolle / Gruppe</label>
+      <select class="form-select" id="role" name="role">
+        <option value="viewer"  {% if edit_user.role == 'viewer' %}selected{% endif %}>viewer (nur lesen)</option>
+        <option value="operator" {% if edit_user.role == 'operator' %}selected{% endif %}>operator (Zertifikate/CSRs anlegen, Key/P12)</option>
+        <option value="auditor" {% if edit_user.role == 'auditor' %}selected{% endif %}>auditor (Revocation)</option>
+        <option value="manager" {% if edit_user.role == 'manager' %}selected{% endif %}>manager (voller Zugriff inkl. CA)</option>
+      </select>
+    </div>
+
+    <div class="form-check mb-3">
+      <input class="form-check-input" type="checkbox" value="1" id="is_active" name="is_active"
+             {% if edit_user.is_active %}checked{% endif %}>
+      <label class="form-check-label" for="is_active">
+        Benutzer ist aktiv
+      </label>
+    </div>
+
+    <div class="mb-3">
+      <label for="password" class="form-label">Neues Passwort (optional)</label>
+      <input type="password" class="form-control" id="password" name="password" placeholder="leer lassen, um Passwort nicht zu ändern">
+    </div>
+
+    <button type="submit" class="btn btn-primary">Speichern</button>
+    <a href="{{ url_for('auth.user_list') }}" class="btn btn-secondary">Abbrechen</a>
+  </form>
+</div>
+{% endblock %}
+

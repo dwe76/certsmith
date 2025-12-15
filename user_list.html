@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2>Benutzerverwaltung</h2>
+
+  <p>
+    <a href="{{ url_for('auth.user_new') }}" class="btn btn-primary">Neuen Benutzer anlegen</a>
+  </p>
+
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Benutzername</th>
+        <th>Rolle</th>
+        <th>Aktiv</th>
+        <th>Erstellt am</th>
+        <th>Aktionen</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.id }}</td>
+        <td>{{ u.username }}</td>
+        <td>{{ u.role }}</td>
+        <td>{{ "ja" if u.is_active else "nein" }}</td>
+        <td>{{ u.created_at }}</td>
+        <td>
+          <a class="btn btn-sm btn-secondary" href="{{ url_for('auth.user_edit', user_id=u.id) }}">Bearbeiten</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+

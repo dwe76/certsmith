@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Tickets</h2>
+<table class="table table-striped table-sm">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Typ</th>
+      <th>Status</th>
+      <th>Reason</th>
+      <th>Requested by</th>
+      <th>Related Device</th>
+      <th>Certificate ID</th>
+      <th>Created</th>
+      <th>Closed</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for tk in tickets %}
+    <tr>
+      <td>{{ tk.id }}</td>
+      <td>{{ tk.type }}</td>
+      <td>{{ tk.status }}</td>
+      <td>{{ tk.reason }}</td>
+      <td>{{ tk.requested_by }}</td>
+      <td>{{ tk.related_device }}</td>
+      <td>{{ tk.certificate_id }}</td>
+      <td>{{ tk.created_at }}</td>
+      <td>{{ tk.closed_at }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

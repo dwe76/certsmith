@@ -1,0 +1,9 @@
+{
+  "id": "webserver",
+  "label": "Webserver (HTTPS, 1 Jahr)",
+  "description": "Standardprofil für interne Webserver-Zertifikate.",
+  "default_device_type": "server",
+  "default_validity_days": 365,
+  "default_ticket_reason": "Webserver-Zertifikat für {common_name}",
+  "default_san_hint": "{common_name}.intern.example.org, {common_name}.local, 192.168.122.35"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "vpn-gateway",
+  "label": "VPN-Gateway (2 Jahre)",
+  "description": "Profil für VPN-Appliances mit längerer Laufzeit.",
+  "default_device_type": "router",
+  "default_validity_days": 730,
+  "default_ticket_reason": "VPN-Gateway-Zertifikat für {common_name}",
+  "default_san_hint": "{common_name}.vpn.example.org"
+}
+

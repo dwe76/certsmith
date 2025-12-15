@@ -1,0 +1,39 @@
+{
+  "docs": [
+    {
+      "id": "user",
+      "filename": "benutzerhandbuch.wiki",
+      "title": "Benutzerhandbuch (Anwender) test",
+      "roles": [
+        "viewer",
+        "operator",
+        "auditor",
+        "manager"
+      ]
+    },
+    {
+      "id": "install",
+      "filename": "install_guide.wiki",
+      "title": "Installation & Konfiguration",
+      "roles": [
+        "manager",
+        "auditor"
+      ]
+    },
+    {
+      "id": "architecture",
+      "filename": "architektur.wiki",
+      "title": "Systemarchitektur & Audit-Information",
+      "roles": [
+        "auditor",
+        "manager"
+      ]
+    },
+    {
+      "id": "test",
+      "filename": "test.wiki",
+      "title": "test eintrag",
+      "order": 1
+    }
+  ]
+}

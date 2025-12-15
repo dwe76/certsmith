@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Dashboard</h2>
+
+<div class="row mb-3">
+  <div class="col-md-3">
+    <div class="card text-bg-primary mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Zertifikate gesamt</h5>
+        <p class="card-text display-6">{{ total_certs }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-bg-success mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Neu (letzte 30 Tage)</h5>
+        <p class="card-text display-6">{{ new_last_30 }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-bg-warning mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Revoked</h5>
+        <p class="card-text display-6">{{ revoked_count }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-bg-secondary mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Deleted</h5>
+        <p class="card-text display-6">{{ deleted_count }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mb-4">
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">Ablauf bald (aktive Zertifikate)</div>
+      <div class="card-body">
+        <ul class="list-unstyled">
+          <li>&lt; 1 Woche: <strong>{{ exp_1w }}</strong></li>
+          <li>&lt; 1 Monat: <strong>{{ exp_1m }}</strong></li>
+          <li>&lt; 3 Monate: <strong>{{ exp_3m }}</strong></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">Zertifikate nach Gerätetyp</div>
+      <div class="card-body">
+        <table class="table table-sm mb-0">
+          <thead>
+            <tr>
+              <th>Typ</th>
+              <th>Anzahl</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for dt, count in certs_by_device %}
+            <tr>
+              <td>{{ dt }}</td>
+              <td>{{ count }}</td>
+            </tr>
+            {% endfor %}
+            {% if not certs_by_device %}
+            <tr><td colspan="2"><em>Keine Zertifikate vorhanden.</em></td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">CA-Informationen</div>
+      <div class="card-body">
+        <h6>Root-CA</h6>
+        {% if root_info %}
+          <div style="font-size:0.85rem;">
+            <div><strong>Subject:</strong> {{ root_info.subject }}</div>
+            <div><strong>Serial:</strong> {{ root_info.serial }}</div>
+            <div><strong>Gültig:</strong> {{ root_info.not_before }} – {{ root_info.not_after }}</div>
+          </div>
+        {% else %}
+          <p><em>Keine Root-CA gefunden.</em></p>
+        {% endif %}
+        <hr>
+        <h6>Issuing-CA</h6>
+        {% if issuing_info %}
+          <div style="font-size:0.85rem;">
+            <div><strong>Subject:</strong> {{ issuing_info.subject }}</div>
+            <div><strong>Serial:</strong> {{ issuing_info.serial }}</div>
+            <div><strong>Gültig:</strong> {{ issuing_info.not_before }} – {{ issuing_info.not_after }}</div>
+          </div>
+        {% else %}
+          <p><em>Keine Issuing-CA gefunden.</em></p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3>Letzte Tasks</h3>
+<table class="table table-striped table-sm">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Typ</th>
+      <th>Status</th>
+      <th>Cert-ID</th>
+      <th>Ticket-ID</th>
+      <th>Created</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for t in tasks %}
+    <tr>
+      <td>{{ t.id }}</td>
+      <td>{{ t.type }}</td>
+      <td>{{ t.status }}</td>
+      <td>{{ t.certificate_id }}</td>
+      <td>{{ t.ticket_id }}</td>
+      <td>{{ t.created_at }}</td>
+    </tr>
+    {% endfor %}
+    {% if not tasks %}
+    <tr><td colspan="6"><em>Keine Tasks vorhanden.</em></td></tr>
+    {% endif %}
+  </tbody>
+</table>
+{% endblock %}
+

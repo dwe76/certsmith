@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4" style="max-width: 1000px;">
+  <h1>Dokumentations-Konfiguration</h1>
+
+  <p class="text-muted">
+    Bearbeitung der Datei:
+    <code>{{ config_path }}</code><br>
+    Nur für Rolle <strong>manager</strong>.
+  </p>
+
+  <div class="mb-3">
+    <a href="{{ url_for('docs.docs_index') }}"
+       class="btn btn-outline-secondary btn-sm"
+       target="_blank" rel="noopener">
+      Vorschau der Dokumentation in neuem Tab öffnen
+    </a>
+  </div>
+
+  <div class="alert alert-info">
+    <strong>Hinweise:</strong>
+    <ul class="mb-0">
+      <li>Jeder Block repräsentiert ein Dokument, das unter <code>/docs/&lt;id&gt;</code> abrufbar ist.</li>
+      <li><strong>ID</strong> und <strong>Dateiname</strong> sind Pflichtfelder.</li>
+      <li><strong>Rollen</strong> ist eine kommagetrennte Liste, z.&nbsp;B.
+        <code>viewer, operator, auditor, manager</code>. Wenn leer, ist das Dokument für alle Rollen sichtbar.
+      </li>
+      <li>Bestehende Einträge können über die Checkbox <strong>„Löschen?“</strong> entfernt werden.</li>
+      <li>Die <strong>Reihenfolge</strong> steuert, in welcher Reihenfolge Dokumente im Index angezeigt werden
+          (niedrigere Werte zuerst).</li>
+      <li>Unten gibt es einen eigenen Block zum Anlegen eines neuen Dokument-Eintrags.</li>
+    </ul>
+  </div>
+
+  <form method="post">
+    {# Anzahl der bestehenden Einträge #}
+    <input type="hidden" name="doc_count" value="{{ doc_count }}">
+
+    {# Bestehende Einträge #}
+    {% for i in range(doc_count) %}
+      {% set existing = docs[i] %}
+
+      <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span>
+            Dokument-Eintrag #{{ i + 1 }} (bestehend)
+          </span>
+          <div class="form-check">
+            <input class="form-check-input"
+                   type="checkbox"
+                   id="doc-{{ i }}-delete"
+                   name="doc-{{ i }}-delete">
+            <label class="form-check-label" for="doc-{{ i }}-delete">
+              Löschen?
+            </label>
+          </div>
+        </div>
+        <div class="card-body">
+
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label for="doc-{{ i }}-id" class="form-label">ID</label>
+              <input type="text"
+                     class="form-control form-control-sm"
+                     id="doc-{{ i }}-id"
+                     name="doc-{{ i }}-id"
+                     value="{{ existing.id }}"
+                     placeholder="z.B. user, install, architecture">
+              <div class="form-text">
+                Wird in der URL verwendet: <code>/docs/&lt;id&gt;</code>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label for="doc-{{ i }}-filename" class="form-label">Dateiname (.wiki)</label>
+              <input type="text"
+                     class="form-control form-control-sm"
+                     id="doc-{{ i }}-filename"
+                     name="doc-{{ i }}-filename"
+                     value="{{ existing.filename }}"
+                     placeholder="z.B. benutzerhandbuch.wiki">
+              <div class="form-text">
+                Datei im <code>docs/</code>-Verzeichnis.
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label for="doc-{{ i }}-title" class="form-label">Titel</label>
+              <input type="text"
+                     class="form-control form-control-sm"
+                     id="doc-{{ i }}-title"
+                     name="doc-{{ i }}-title"
+                     value="{{ existing.title if existing.title is defined else '' }}"
+                     placeholder="Angezeigter Titel">
+              <div class="form-text">
+                Überschrift in der Anzeige und im Index. Wenn leer, wird die ID verwendet.
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="doc-{{ i }}-roles" class="form-label">Rollen (optional, kommagetrennt)</label>
+            <input type="text"
+                   class="form-control form-control-sm"
+                   id="doc-{{ i }}-roles"
+                   name="doc-{{ i }}-roles"
+                   value="{% if existing.roles is defined %}{{ existing.roles | join(', ') }}{% endif %}"
+                   placeholder="z.B. viewer, operator, auditor, manager">
+            <div class="form-text">
+              Wenn leer, ist das Dokument für alle Rollen sichtbar. Andernfalls nur für die hier angegebenen Rollen.
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-3">
+              <label for="doc-{{ i }}-order" class="form-label">Reihenfolge (optional)</label>
+              <input type="number"
+                     class="form-control form-control-sm"
+                     id="doc-{{ i }}-order"
+                     name="doc-{{ i }}-order"
+                     value="{% if existing.order is defined %}{{ existing.order }}{% endif %}"
+                     placeholder="z.B. 10">
+              <div class="form-text">
+                Niedrigere Werte werden zuerst angezeigt. Wenn leer, wird eine Standardreihenfolge verwendet.
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    {% endfor %}
+
+    {# Neuer Eintrag #}
+    <div class="card mb-4">
+      <div class="card-header">
+        Neuen Dokument-Eintrag hinzufügen
+      </div>
+      <div class="card-body">
+
+        <div class="row mb-3">
+          <div class="col-md-4">
+            <label for="new_id" class="form-label">ID</label>
+            <input type="text"
+                   class="form-control form-control-sm"
+                   id="new_id"
+                   name="new_id"
+                   placeholder="z.B. faq, security, audit">
+            <div class="form-text">
+              Wird in der URL verwendet: <code>/docs/&lt;id&gt;</code>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label for="new_filename" class="form-label">Dateiname (.wiki)</label>
+            <input type="text"
+                   class="form-control form-control-sm"
+                   id="new_filename"
+                   name="new_filename"
+                   placeholder="z.B. faq.wiki">
+            <div class="form-text">
+              Datei im <code>docs/</code>-Verzeichnis.
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label for="new_title" class="form-label">Titel</label>
+            <input type="text"
+                   class="form-control form-control-sm"
+                   id="new_title"
+                   name="new_title"
+                   placeholder="Angezeigter Titel (optional)">
+            <div class="form-text">
+              Wenn leer, wird die ID als Titel verwendet.
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="new_roles" class="form-label">Rollen (optional, kommagetrennt)</label>
+          <input type="text"
+                 class="form-control form-control-sm"
+                 id="new_roles"
+                 name="new_roles"
+                 placeholder="z.B. viewer, operator, auditor, manager">
+          <div class="form-text">
+            Wenn leer, ist das Dokument für alle Rollen sichtbar. Andernfalls nur für die hier angegebenen Rollen.
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="new_order" class="form-label">Reihenfolge (optional)</label>
+          <input type="number"
+                 class="form-control form-control-sm"
+                 id="new_order"
+                 name="new_order"
+                 placeholder="z.B. 20">
+          <div class="form-text">
+            Niedrigere Werte werden zuerst angezeigt. Wenn leer, wird eine Standardreihenfolge verwendet.
+          </div>
+        </div>
+
+        <p class="text-muted mb-0">
+          Hinweis: Wenn alle Felder in diesem Block leer bleiben, wird kein neuer Eintrag angelegt.
+        </p>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+      Konfiguration speichern
+    </button>
+  </form>
+</div>
+
+{% endblock %}
+

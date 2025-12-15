@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4" style="max-width: 900px;">
+
+  <h1>CA-Verwaltung</h1>
+
+  {# Optionaler Info-Block wie auf info.html, falls ca_info übergeben wird #}
+  {% if ca_info %}
+    <p class="mt-3">
+      <strong>Name der CA:</strong>
+      {{ ca_info.name }}
+    </p>
+    <p>
+      <strong>Organisation:</strong>
+      {{ ca_info.organization }}
+    </p>
+    <p>
+      <strong>Einsatzbereich:</strong>
+      {{ ca_info.scope }}
+    </p>
+
+    <h3 class="mt-4">Kontakt</h3>
+    <p>
+      <strong>E-Mail:</strong>
+      <a href="mailto:{{ ca_info.contact_email }}">{{ ca_info.contact_email }}</a><br>
+      <strong>Telefon:</strong> {{ ca_info.contact_phone }}<br>
+      <strong>Weitere Informationen:</strong>
+      <a href="{{ ca_info.contact_url }}" target="_blank" rel="noopener">
+        {{ ca_info.contact_url }}
+      </a>
+    </p>
+
+    {% if ca_info.policy_note %}
+      <div class="alert alert-info">
+        {{ ca_info.policy_note }}
+      </div>
+    {% endif %}
+
+    <hr class="my-4">
+  {% endif %}
+
+  <h3>CA-Zertifikate</h3>
+  <p>
+    Übersicht über die aktuelle Root- und Issuing-CA.
+    Die Fingerprints können für einen Out-of-Band-Abgleich (z.&nbsp;B. telefonisch) genutzt werden.
+  </p>
+
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <div class="card">
+        <div class="card-header">
+          Root-CA
+        </div>
+        <div class="card-body">
+          {% if root %}
+            <p><strong>Subject:</strong><br>{{ root.subject }}</p>
+            <p><strong>Issuer:</strong><br>{{ root.issuer }}</p>
+            <p><strong>Serial:</strong><br>{{ root.serial }}</p>
+            <p>
+              <strong>Gültig von:</strong> {{ root.not_before }}<br>
+              <strong>Gültig bis:</strong> {{ root.not_after }}
+            </p>
+            <p><strong>Fingerprint (SHA-256):</strong><br>
+              <code style="word-wrap:break-word;">{{ root.fingerprint }}</code>
+            </p>
+            <a class="btn btn-primary btn-sm"
+               href="{{ url_for('download_root_cert') }}">
+              Root-CA-Zertifikat herunterladen
+            </a>
+          {% else %}
+            <div class="alert alert-warning mb-0">
+              Root-CA-Zertifikat ist derzeit nicht verfügbar.
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+      <div class="card">
+        <div class="card-header">
+          Issuing-CA (Intermediate)
+        </div>
+        <div class="card-body">
+          {% if issuing %}
+            <p><strong>Subject:</strong><br>{{ issuing.subject }}</p>
+            <p><strong>Issuer:</strong><br>{{ issuing.issuer }}</p>
+            <p><strong>Serial:</strong><br>{{ issuing.serial }}</p>
+            <p>
+              <strong>Gültig von:</strong> {{ issuing.not_before }}<br>
+              <strong>Gültig bis:</strong> {{ issuing.not_after }}
+            </p>
+            <p><strong>Fingerprint (SHA-256):</strong><br>
+              <code style="word-wrap:break-word;">{{ issuing.fingerprint }}</code>
+            </p>
+            <a class="btn btn-primary btn-sm"
+               href="{{ url_for('download_issuing_cert') }}">
+              Issuing-CA-Zertifikat herunterladen
+            </a>
+          {% else %}
+            <div class="alert alert-warning mb-0">
+              Issuing-CA-Zertifikat ist derzeit nicht verfügbar.
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="mt-4">CRL (Sperrliste)</h3>
+  <p>
+    Die Sperrliste (CRL) wird von der Issuing-CA signiert und enthält alle gesperrten Zertifikate.
+  </p>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <p class="mb-1">
+        <strong>CRL-Download-URL (Distribution Point):</strong><br>
+        {% if crl_url %}
+          <code>{{ crl_url }}</code>
+        {% else %}
+          <em>Keine CRL-URL konfiguriert (CRL_URL in config.py).</em>
+        {% endif %}
+      </p>
+
+      <p>
+      <strong>  Weitere Informationen zu gesperrten Zertifikaten: </strong><br>
+  <a href="{{ url_for('crl_info') }}">CRL-Übersicht</a>.
+</p>
+      <p class="mb-2">
+        <strong>Direkter Download aus diesem System:</strong><br>
+        <a class="btn btn-outline-primary btn-sm"
+           href="{{ url_for('download_crl') }}">
+          CRL jetzt herunterladen
+        </a>
+      </p>
+      <p class="text-muted mb-0">
+        Hinweis: Der Download-Link dient in der Regel dem technischen Abruf durch Clients.
+        Die CRL-URL in den Zertifikaten verweist ebenfalls auf diese Quelle.
+      </p>
+    </div>
+  </div>
+
+  {% if is_admin %}
+    <div class="alert alert-warning">
+      <strong>Achtung:</strong> Das Zurücksetzen der CA-Hierarchie erzeugt neue CA-Schlüssel
+      auf Basis der gespeicherten Profil-Einstellungen. Alle bisher ausgestellten Zertifikate
+      werden dadurch für Clients ungültig, sofern diese die neue CA-Kette nicht kennen.
+    </div>
+
+    <div class="mt-3 mb-5">
+      <form method="post"
+            action="{{ url_for('ca_reset') }}"
+            onsubmit="return confirm('CA-Hierarchie wirklich zurücksetzen? Alle bisherigen CA-Schlüssel/Zertifikate werden ersetzt.');">
+        <button type="submit" class="btn btn-danger">
+          CA-Hierarchie zurücksetzen
+        </button>
+      </form>
+    </div>
+  {% endif %}
+
+</div>
+
+{% endblock %}
+

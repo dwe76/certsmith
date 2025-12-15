@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>CertManager - Event Log</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- DataTables + Buttons + DateTime extensions -->
+  <link rel="stylesheet" href="https://cdn.datatables.net/2.1.8/css/dataTables.bootstrap5.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/buttons/3.1.2/css/buttons.bootstrap5.min.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/datetime/1.5.3/css/dataTables.dateTime.min.css">
+
+  <style>
+    body { background-color: #f8f9fa; }
+    .page-header { margin: 2rem 0 1.5rem; }
+    .table thead { background-color: #343a40; color: white; }
+    .badge-level { font-size: 0.8em; }
+  </style>
+</head>
+<body>
+
+<div class="container-fluid py-4">
+  <h1 class="page-header">
+    <i class="bi bi-journal-text"></i> Event Log
+  </h1>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <table id="logTable" class="table table-hover table-sm" style="width:100%">
+        <thead class="table-dark">
+          <tr>
+            <th>Timestamp</th>
+            <th>Level</th>
+            <th>User</th>
+            <th>Category</th>
+            <th>Message</th>
+            <th>IP Address</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- jQuery + Bootstrap Bundle -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- DataTables + Extensions -->
+<script src="https://cdn.datatables.net/2.1.8/js/dataTables.js"></script>
+<script src="https://cdn.datatables.net/2.1.8/js/dataTables.bootstrap5.js"></script>
+<script src="https://cdn.datatables.net/buttons/3.1.2/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/3.1.2/js/buttons.bootstrap5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/3.1.2/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/3.1.2/js/buttons.print.min.js"></script>
+<script src="https://cdn.datatables.net/datetime/1.5.3/js/dataTables.dateTime.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+
+<script>
+$(document).ready(function () {
+  const table = $('#logTable').DataTable({
+    processing: true,
+    serverSide: true,
+    ajax: {
+      url: '/api/logs',           // Adjust to your actual API endpoint
+      type: 'POST',
+      contentType: 'application/json',
+      data: function (d) {
+        return JSON.stringify(d);
+      }
+    },
+    pageLength: 25,
+    lengthMenu: [10, 25, 50, 100],
+    order: [[0, 'desc']],         // newest first
+    columnDefs: [
+      { targets: 0, width: "160px", className: "text-nowrap" },
+      { targets: 1, width: "80px",  className: "text-center" },
+      { targets: 2, width: "120px" },
+      { targets: 3, width: "130px" },
+      { targets: 5, width: "110px" },
+      { targets: 6, orderable: false, width: "200px" }
+    ],
+    columns: [
+      { 
+        data: 'timestamp',
+        render: function (data) {
+          const d = new Date(data);
+          return d.toLocaleString('de-DE', { timeZone: 'UTC' }) + ' UTC';
+        }
+      },
+      { 
+        data: 'level',
+        render: function (data) {
+          const badge = {
+            'INFO':    'bg-primary',
+            'WARN':    'bg-warning text-dark',
+            'ERROR':   'bg-danger',
+            'CRITICAL':'bg-black text-white',
+            'DEBUG':   'bg-secondary'
+          }[data] || 'bg-info';
+          return `<span class="badge ${badge} badge-level">${data}</span>`;
+        }
+      },
+      { data: 'username', defaultContent: '-' },
+      { data: 'category', defaultContent: '-' },
+      { data: 'message' },
+      { data: 'ip_address', defaultContent: '-' },
+      { 
+        data: 'details',
+        render: function (data) {
+          if (!data) return '-';
+          const json = JSON.stringify(data, null, 2);
+          return `<button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#detailsModal" onclick='showDetails(${json})'>View</button>`;
+        }
+      }
+    ],
+    dom: 'Bfrtip',
+    buttons: [
+      'copy', 'csv', 'excel', {
+        extend: 'pdfHtml5',
+        orientation: 'landscape',
+        title: 'CertManager Event Log'
+      }, 'print'
+    ],
+    language: {
+      processing: "Loading logs...",
+      zeroRecords: "No log entries found",
+      info: "Showing _START_ to _END_ of _TOTAL_ entries",
+      infoFiltered: "(filtered from _MAX_ total entries)"
+    }
+  });
+});
+
+// Global function for the Details button
+function showDetails(jsonObj) {
+  document.getElementById('detailsModalBody').textContent = JSON.stringify(jsonObj, null, 2);
+}
+
+// Simple modal for details (Bootstrap 5)
+const detailsModal = `
+<div class="modal fade" id="detailsModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Log Entry Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <pre id="detailsModalBody" class="bg-light p-3 rounded"></pre>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>`;
+$('body').append(detailsModal);
+</script>
+
+</body>
+</html>

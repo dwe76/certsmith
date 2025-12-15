@@ -1,0 +1,210 @@
+= Benutzerhandbuch – CertManager =
+'''Zielgruppe:''' Interne Mitarbeitende (viewer, operator, auditor, manager)  
+'''Version:''' Platzhalter  
+'''Stand:''' Platzhalter
+
+== 1. Zweck der Anwendung ==
+Der CertManager ist eine interne Webanwendung zur sicheren Erstellung, Verwaltung, Signierung und Sperrung von SSL/TLS-Zertifikaten innerhalb der Organisation.  
+Er ersetzt keine öffentlichen Zertifizierungsstellen und ist ausschließlich für den internen Betrieb vorgesehen.
+
+Typische Einsatzbereiche:
+* Server- und Appliance-Zertifikate
+* Interne Webanwendungen
+* Netzwerkgeräte
+* Entwicklungs- und Testsysteme
+
+== 2. Öffentlicher Bereich (ohne Anmeldung) ==
+Nicht angemeldete Benutzer sehen ausschließlich die '''Informationsseite'''.
+
+Dort stehen zur Verfügung:
+* Name und Zweck der internen CA
+* Geltungsbereich der PKI
+* Kontaktinformationen
+* Root-CA-Zertifikat
+* Issuing-CA-Zertifikat
+* Fingerprints zur Verifikation
+* CRL-Download (Sperrliste)
+
+Diese Seite dient ausschließlich dazu, Clients die Vertrauenskette bereitzustellen.
+
+== 3. Anmeldung ==
+Der Zugang zur Anwendung erfolgt über '''Benutzername''' und '''Passwort'''.
+
+Nach erfolgreichem Login erscheinen:
+* Dashboard
+* Zertifikatsverwaltung
+* CA-Funktionen (rollenabhängig)
+* Benutzerprofil
+* Logout
+
+== 4. Benutzerprofil ==
+Im Profil sehen Benutzer:
+* Benutzername
+* Zugewiesene Rolle (viewer/operator/auditor/manager)
+
+Die Rolle bestimmt, welche Funktionen verfügbar sind.  
+Eine Änderung der Rolle erfolgt ausschließlich durch einen '''manager'''.
+
+== 5. Rollen & Berechtigungen ==
+{| class="wikitable"
+! Rolle !! Bedeutung !! Berechtigungen
+|-
+| viewer || Lesender Zugriff || Anzeigen aller Zertifikate, CA-Infos, Tickets, Tasks
+|-
+| operator || Operative Erstellung || Zertifikate anlegen, CSR signieren, Export
+|-
+| auditor || Prüf- & Sperrfunktion || Zertifikate widerrufen
+|-
+| manager || Systemverantwortung || CA-Verwaltung, CA-Reset, Benutzerverwaltung
+|}
+
+== 6. Dashboard ==
+Das Dashboard bietet eine Systemübersicht:
+* Gesamtanzahl aller Zertifikate
+* Anzahl aktiver, widerrufener und gelöschter Zertifikate
+* Ablaufwarnungen (1, 3, 12 Monate)
+* Aktuelle CA-Informationen
+* Letzte ausgeführte Tasks
+
+Das Dashboard dient der '''frühen Risikoerkennung''' (Ablauf, Widerrufe, Fehler).
+
+== 7. Zertifikatsliste ==
+Die Zertifikatsliste zeigt alle im System verwalteten Zertifikate.
+
+Angezeigt werden u. a.:
+* ID
+* Common Name (CN)
+* Gerätetyp
+* Quelle (Local / CSR)
+* Status
+* Seriennummer
+* SAN
+* Fingerprint (SHA-256)
+* Issuer-Profil
+* Gültigkeitszeitraum
+
+Funktionen:
+* Sortierung (neueste zuerst)
+* Filter nach Status
+* Filter nach Quelle
+* Exportoptionen (rollenabhängig)
+
+== 8. Internes Zertifikat erstellen ==
+Menü: '''Zertifikat: Neu'''
+
+Pflichtfelder:
+* Common Name (CN)
+* Gerätetyp
+* Laufzeit
+
+Optionale Felder:
+* Autor
+* Kommentar (Ticketbegründung)
+* SAN
+
+Nach dem Speichern:
+* wird automatisch ein '''Ticket''' angelegt
+* wird ein '''Signier-Task''' erzeugt
+* das Zertifikat erhält den Status '''pending'''
+
+== 9. Zertifikat aus CSR signieren ==
+Menü: '''Zertifikat: Neu aus CSR'''
+
+Ablauf:
+1. CSR im PEM-Format einfügen
+2. Gerätetyp wählen
+3. Laufzeit festlegen
+4. Antragsteller erfassen
+5. Kommentar ergänzen
+
+Das System:
+* liest den CN automatisch aus
+* speichert den CSR revisionssicher
+* erzeugt Ticket & Task
+
+== 10. Export von Zertifikaten ==
+Mögliche Exporte:
+* PEM-Zertifikat
+* PKCS#12 (nur für aktive Zertifikate mit Private Key)
+
+PKCS#12:
+* Passwort wird vom Benutzer gesetzt
+* Datei enthält Zertifikat + Private Key
+* Schutz vor unbefugter Weitergabe ist sicherzustellen
+
+== 11. Widerruf (Revocation) ==
+Nur '''auditor''' und '''manager''' dürfen Zertifikate widerrufen.
+
+Ablauf:
+1. Auswahl des Zertifikats
+2. Angabe eines Widerrufsgrundes
+3. Erzeugung eines Widerrufs-Tickets
+4. Technischer Widerruf über Task
+5. Eintrag in die CRL
+
+Nach dem Widerruf:
+* Zertifikat ist nicht mehr vertrauenswürdig
+* Clients müssen die aktuelle CRL nutzen
+
+== 12. Tasks & Tickets ==
+'''Tickets''' dokumentieren den fachlichen Auftrag.  
+'''Tasks''' dokumentieren die technische Umsetzung.
+
+Beide dienen der Nachvollziehbarkeit und Revision.
+
+== 13. CA-Übersicht ==
+Alle Rollen dürfen die CA-Übersicht einsehen.
+
+Angezeigt werden:
+* Root-CA
+* Issuing-CA
+* Seriennummern
+* Fingerprints
+* Gültigkeit
+
+Download:
+* Root-CA-Zertifikat
+* Issuing-CA-Zertifikat
+* CRL
+
+== 14. CA-Profile (nur manager) ==
+Hier werden konfiguriert:
+* Länderkennung
+* Organisation
+* Common Name
+* Schlüssellänge
+* Gültigkeitsdauer
+* Path Length
+
+Änderungen greifen erst nach einem '''CA-Reset'''.
+
+== 15. CA-Reset (nur manager) ==
+Der CA-Reset:
+* löscht die bisherigen CA-Schlüssel
+* erzeugt eine neue CA-Hierarchie
+* macht alle bisherigen Zertifikate technisch ungültig
+
+'''Diese Funktion ist hochkritisch.'''
+
+== 16. Benutzerverwaltung (nur manager) ==
+Manager können:
+* Benutzer anlegen
+* Rollen ändern
+* Benutzer deaktivieren
+
+== 17. Sicherheitshinweise ==
+* Private Keys dürfen nie weitergegeben werden
+* PKCS#12 nur verschlüsselt übertragen
+* CA-Reset nur nach Freigabe durchführen
+* Fingerprints stets über zweiten Kanal prüfen
+
+== 18. Support ==
+Support-Kontaktdaten befinden sich auf der öffentlichen Informationsseite.
+
+== 19. Impressum & Datenschutz ==
+Über den Footer erreichbar:
+* Impressum
+* Datenschutzerklärung
+
+Diese gelten auch für den internen Betrieb.
+
